@@ -11,8 +11,13 @@ jobs:
         with: { gradle-version: '9.6.0' }
       - run: |
           zip=$(ls altmenu-*.zip | sort -V | tail -n 1)
-          echo "Derlenen: $zip"
-          unzip -o "$zip" -d mod && gradle -p mod build
+          echo "Derlenen: $zip" >> $GITHUB_STEP_SUMMARY
+          unzip -oq "$zip" -d mod
+          if ! gradle -p mod build > build.log 2>&1; then
+            cat build.log
+            { echo '```'; grep -A3 -E "error:|AssertionError|What went wrong" build.log | head -n 40; echo '```'; } >> $GITHUB_STEP_SUMMARY
+            exit 1
+          fi
       - uses: actions/upload-artifact@v7
         with:
           path: mod/build/libs/*.jar
