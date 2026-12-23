@@ -13,5 +13,7 @@ jobs:
           zip=$(ls altmenu-*.zip | sort -V | tail -n 1)
           echo "Derlenen: $zip"
           unzip -o "$zip" -d mod && gradle -p mod build
-      - uses: actions/upload-artifact@v4
-        with: { name: altmenu, path: mod/build/libs/*.jar }
+      - uses: actions/upload-artifact@v7
+        with:
+          path: mod/build/libs/*.jar
+          archive: false
